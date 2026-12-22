@@ -1,5 +1,7 @@
 # Baozimh and Manhuagui for Paperback
 
+> **Fork note (ubiksun):** this fork pins Manhuagui to a desktop browser user agent. On iPhone the upstream source sends Paperback's default iPhone user agent, Manhuagui redirects every request to its mobile site over plain http, and the source times out (`AsyncOperationTimedOutError`). Add `https://ubiksun.github.io/baozimh-paperback/main` (0.8) or `https://ubiksun.github.io/baozimh-paperback/0.9` (0.9) to use this build.
+
 Third-party Paperback source extensions for Baozimh (包子漫畫) and Manhuagui (看漫画), built for both Paperback 0.8 and Paperback 0.9. Both sources are in the same repository, so adding it once gives you both.
 
 ## Install

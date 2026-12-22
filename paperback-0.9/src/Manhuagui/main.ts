@@ -33,6 +33,13 @@ import {
 import type ManhuaguiConfig from './pbconfig'
 
 const BASE_URL = 'https://www.manhuagui.com'
+// Manhuagui sends iPhone browsers to its mobile site (m.manhuagui.com) over
+// plain http, where the list, search and comic paths this source reads do not
+// exist; on iOS the request then hangs until it times out. A desktop browser
+// identity keeps every request on www.manhuagui.com. The in-app verification
+// browser uses the same identity, so any verification cookie still matches.
+const DESKTOP_USER_AGENT =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'
 // Page images are served from hamreus.com; covers from mhgui.com. Both
 // refuse requests that do not carry a Manhuagui Referer.
 const IMAGE_SERVER = 'https://i.hamreus.com'
@@ -111,7 +118,7 @@ async function browserCheck(): Promise<CloudflareError> {
         {
             url: BASE_URL + '/',
             method: 'GET',
-            headers: { referer: BASE_URL + '/', 'user-agent': await Application.getDefaultUserAgent() }
+            headers: { referer: BASE_URL + '/', 'user-agent': DESKTOP_USER_AGENT }
         },
         '看漫画需要瀏覽器驗證。請點選上方的驗證提示，在內建瀏覽器看到網站首頁後返回並重新整理。'
     )
@@ -125,8 +132,7 @@ class ManhuaguiInterceptor extends PaperbackInterceptor {
         if (IMAGE_HOST.test(request.url) && !hasHeader('accept')) {
             headers['accept'] = 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8'
         }
-        // A verification cookie is tied to the browser's user agent.
-        if (!hasHeader('user-agent')) headers['user-agent'] = await Application.getDefaultUserAgent()
+        if (!hasHeader('user-agent')) headers['user-agent'] = DESKTOP_USER_AGENT
         return { ...request, headers }
     }
 

@@ -28,6 +28,13 @@ const BASE_URL = 'https://www.manhuagui.com'
 // Page images are served from hamreus.com; covers from mhgui.com. Both
 // refuse requests that do not carry a Manhuagui Referer.
 const IMAGE_SERVER = 'https://i.hamreus.com'
+// Manhuagui sends iPhone browsers to its mobile site (m.manhuagui.com) over
+// plain http, where the list, search and comic paths this source reads do not
+// exist; on iOS the request then hangs until it times out. A desktop browser
+// identity keeps every request on www.manhuagui.com. The in-app verification
+// browser uses the same identity, so any verification cookie still matches.
+const DESKTOP_USER_AGENT =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'
 const IMAGE_HOST = /^https?:\/\/[^/]*(?:hamreus\.com|mhgui\.com)(?:[/:?#]|$)/i
 
 // Discover rows, each a sort order of Manhuagui's full catalog.
@@ -68,7 +75,7 @@ export const FILTER_GROUPS: { id: string; label: string; tags: [string, string][
 ]
 
 export const ManhuaguiInfo: SourceInfo = {
-    version: '1.0.0',
+    version: '1.0.1',
     name: 'Manhuagui',
     icon: 'icon.png',
     author: 'Steven Lai',
@@ -96,7 +103,7 @@ export class Manhuagui extends Source {
                 if (IMAGE_HOST.test(request.url) && !hasHeader('accept')) {
                     headers['accept'] = 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8'
                 }
-                if (!hasHeader('user-agent')) headers['user-agent'] = await this.requestManager.getDefaultUserAgent()
+                if (!hasHeader('user-agent')) headers['user-agent'] = DESKTOP_USER_AGENT
                 // Paperback's Request is a native object; spreading it into
                 // createRequest drops its url, so update it in place.
                 request.headers = headers
@@ -112,7 +119,7 @@ export class Manhuagui extends Source {
             method: 'GET',
             headers: {
                 referer: BASE_URL + '/',
-                'user-agent': await this.requestManager.getDefaultUserAgent()
+                'user-agent': DESKTOP_USER_AGENT
             }
         })
     }
